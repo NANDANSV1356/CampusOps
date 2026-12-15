@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusOps — VVCE Lost and Found Portal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">VIDYAVARDHAKA COLLEGE OF ENGINEERING</p>
+      <h1>CampusOps</h1>
+      <p class="subtitle">Smart Campus Lost-and-Found Portal</p>
+      <p class="hero-note">Report an item, get automatic match suggestions, and verify ownership safely before contact details are shared.</p>
+      <div class="stats">
+        <div><strong id="statTotal">0</strong><span>Total reports</span></div>
+        <div><strong id="statLost">0</strong><span>Lost</span></div>
+        <div><strong id="statFound">0</strong><span>Found</span></div>
+        <div><strong id="statReturned">0</strong><span>Returned</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card">
+      <h2>Report an Item</h2>
+      <form id="reportForm">
+        <label>Report type
+          <select id="itemType" required>
+            <option value="lost">Lost item</option>
+            <option value="found">Found item</option>
+          </select>
+        </label>
+        <label>Item title
+          <input id="itemTitle" type="text" placeholder="Example: Black wallet" required>
+        </label>
+        <label>Category
+          <select id="category" required>
+            <option>Wallet</option>
+            <option>ID Card</option>
+            <option>Keys</option>
+            <option>Electronics</option>
+            <option>Bag</option>
+            <option>Book</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label>Location
+          <select id="location" required>
+            <option>Library</option>
+            <option>Canteen</option>
+            <option>CSE Block</option>
+            <option>Main Block</option>
+            <option>Bus Stop</option>
+            <option>Parking</option>
+            <option>Auditorium</option>
+          </select>
+        </label>
+        <label>Date
+          <input id="reportDate" type="date" required>
+        </label>
+        <label>Description
+          <textarea id="description" rows="3" placeholder="Colour, brand, marks or other identifying details" required></textarea>
+        </label>
+        <label>Secret verification question
+          <input id="secretQuestion" type="text" placeholder="Example: What colour is the card inside?" required>
+        </label>
+        <label>Secret answer
+          <input id="secretAnswer" type="text" placeholder="Only the real owner should know this" required>
+        </label>
+        <label>Your contact
+          <input id="contact" type="text" placeholder="College email or phone" required>
+        </label>
+        <button id="submitReport" type="submit">Submit Report</button>
+        <p id="formMessage" class="message" role="status"></p>
+      </form>
+    </section>
+
+    <section class="card wide">
+      <div class="section-head">
+        <h2>Reports and Matches</h2>
+        <button id="resetDemo" class="secondary" type="button">Reset Demo Data</button>
+      </div>
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="Search title, category, location or description">
+        <select id="typeFilter">
+          <option value="all">All reports</option>
+          <option value="lost">Lost only</option>
+          <option value="found">Found only</option>
+        </select>
+      </div>
+      <div id="itemsGrid" class="grid"></div>
+    </section>
+
+    <section class="card wide">
+      <h2>Verify Ownership and Claim</h2>
+      <p>Select a found item and answer its secret question. Contact details appear only after correct verification.</p>
+      <div class="claim-row">
+        <select id="claimItem"></select>
+        <input id="claimAnswer" type="text" placeholder="Your secret answer">
+        <button id="verifyClaim" type="button">Verify Claim</button>
+      </div>
+      <p id="claimQuestion" class="message"></p>
+      <p id="claimResult" class="message" role="status"></p>
+    </section>
+  </main>
+
+  <footer>CampusOps DevOps ABA prototype — data is stored only in this browser for demonstration.</footer>
+  <script src="app-logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
