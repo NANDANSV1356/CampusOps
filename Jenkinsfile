@@ -85,22 +85,27 @@ pipeline {
             }
         }
 
-        stage('Docker Hub Push') {
-            when { expression { params.PUSH_TO_DOCKERHUB } }
-            steps {
-                withCredentials([usernamePassword(
-                        credentialsId: 'dockerhub-cred',
-                        usernameVariable: 'DOCKER_USER',
-                        passwordVariable: 'DOCKER_PASS')]) {
-                    bat 'echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin'
-                    bat "docker tag campusops:latest ${params.DOCKERHUB_IMAGE}:latest"
-                    bat "docker tag campusops:latest ${params.DOCKERHUB_IMAGE}:${env.BUILD_NUMBER}"
-                    bat "docker push ${params.DOCKERHUB_IMAGE}:latest"
-                    bat "docker push ${params.DOCKERHUB_IMAGE}:${env.BUILD_NUMBER}"
-                    bat 'docker logout'
-                }
-            }
+       
+stage('Docker Hub Push') {
+    when {
+        expression { params.PUSH_TO_DOCKERHUB }
+    }
+    steps {
+        withCredentials([usernamePassword(
+            credentialsId: 'dockerhub-cred',
+            usernameVariable: 'DOCKER_USER',
+            passwordVariable: 'DOCKER_PASS'
+        )]) {
+            bat '''
+                echo %DOCKER_PASS% | "D:\\Docker\\App\\resources\\bin\\docker.exe" login -u %DOCKER_USER% --password-stdin
+            '''
+            bat '"D:\\Docker\\App\\resources\\bin\\docker.exe" tag campusops:latest %DOCKERHUB_IMAGE%:latest'
+            bat '"D:\\Docker\\App\\resources\\bin\\docker.exe" push %DOCKERHUB_IMAGE%:latest'
+            bat '"D:\\Docker\\App\\resources\\bin\\docker.exe" logout'
         }
+    }
+}
+
 
         stage('Kubernetes Deploy') {
             when { expression { params.DEPLOY_TO_KUBERNETES } }
