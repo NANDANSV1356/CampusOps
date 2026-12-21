@@ -81,7 +81,7 @@ pipeline {
         stage('Docker Build') {
             when { expression { params.BUILD_DOCKER } }
             steps {
-                bat "docker build -t ${env.IMAGE_TAG} -t campusops:latest ."
+                bat '"C:\\Docker\\App\\resources\\bin\\docker.exe" build -t campusops:latest .'
             }
         }
 
