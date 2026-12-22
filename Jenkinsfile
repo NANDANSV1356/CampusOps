@@ -118,7 +118,7 @@ pipeline {
                     )
                 ]) {
                     bat '''
-                        "%DOCKER_EXE%" login -u "%DOCKER_USER%" --password-stdin <<< "%DOCKER_PASS%"
+                        echo %DOCKER_PASS%| "%DOCKER_EXE%" login -u "%DOCKER_USER%" --password-stdin
                     '''
 
                     bat '''
@@ -171,4 +171,3 @@ pipeline {
         }
     }
 }
-
