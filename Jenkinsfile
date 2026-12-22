@@ -75,12 +75,17 @@ pipeline {
         }
 
         stage('SonarQube Analysis') {
-            steps {
-                withSonarQubeEnv('SonarQube') {
-                    bat 'mvn -B sonar:sonar -Dsonar.projectKey=CampusOps'
-                }
-            }
+    steps {
+        withSonarQubeEnv('SonarQube') {
+            bat '''
+                mvn -B sonar:sonar ^
+                -Dsonar.projectKey=CampusOps ^
+                -Dsonar.qualitygate.wait=true ^
+                -Dsonar.qualitygate.timeout=300
+            '''
         }
+    }
+}
 
         stage('Quality Gate') {
             steps {
