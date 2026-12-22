@@ -19,14 +19,14 @@ pipeline {
 
         booleanParam(
             name: 'PUSH_TO_DOCKERHUB',
-            defaultValue: false,
+            defaultValue: true,
             description: 'Push the image to Docker Hub'
         )
 
         string(
             name: 'DOCKERHUB_IMAGE',
-            defaultValue: 'campusops',
-            description: 'Docker Hub repository, example: yourusername/campusops'
+            defaultValue: 'nagasiri06/campusops',
+            description: 'Docker Hub repository'
         )
 
         booleanParam(
@@ -48,9 +48,11 @@ pipeline {
 
     environment {
         IMAGE_TAG = "campusops:${env.BUILD_NUMBER}"
+        DOCKER_EXE = 'D:\\Docker\\App\\resources\\bin\\docker.exe'
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -75,32 +77,37 @@ pipeline {
         }
 
         stage('SonarQube Analysis') {
-    steps {
-        withSonarQubeEnv('SonarQube') {
-            bat '''
-                mvn -B sonar:sonar ^
-                -Dsonar.projectKey=CampusOps ^
-                -Dsonar.qualitygate.wait=true ^
-                -Dsonar.qualitygate.timeout=300
-            '''
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    bat '''
+                        mvn -B sonar:sonar ^
+                        -Dsonar.projectKey=CampusOps ^
+                        -Dsonar.qualitygate.wait=true ^
+                        -Dsonar.qualitygate.timeout=300
+                    '''
+                }
+            }
         }
-    }
-}
-
-        
 
         stage('Docker Build') {
             when {
-                expression { params.BUILD_DOCKER }
+                expression {
+                    params.BUILD_DOCKER
+                }
             }
             steps {
-                bat '"D:\\Docker\\App\\resources\\bin\\docker.exe" build -t campusops:latest .'
+                bat '''
+                    "%DOCKER_EXE%" build -t %IMAGE_TAG% .
+                    "%DOCKER_EXE%" tag %IMAGE_TAG% campusops:latest
+                '''
             }
         }
 
         stage('Docker Hub Push') {
             when {
-                expression { params.PUSH_TO_DOCKERHUB }
+                expression {
+                    params.PUSH_TO_DOCKERHUB
+                }
             }
             steps {
                 withCredentials([
@@ -111,21 +118,29 @@ pipeline {
                     )
                 ]) {
                     bat '''
-                        echo %DOCKER_PASS% | "D:\\Docker\\App\\resources\\bin\\docker.exe" login -u %DOCKER_USER% --password-stdin
+                        "%DOCKER_EXE%" login -u "%DOCKER_USER%" --password-stdin <<< "%DOCKER_PASS%"
                     '''
 
-                    bat '"D:\\Docker\\App\\resources\\bin\\docker.exe" tag campusops:latest %DOCKERHUB_IMAGE%:latest'
+                    bat '''
+                        "%DOCKER_EXE%" tag campusops:latest %DOCKERHUB_IMAGE%:latest
+                    '''
 
-                    bat '"D:\\Docker\\App\\resources\\bin\\docker.exe" push %DOCKERHUB_IMAGE%:latest'
+                    bat '''
+                        "%DOCKER_EXE%" push %DOCKERHUB_IMAGE%:latest
+                    '''
 
-                    bat '"D:\\Docker\\App\\resources\\bin\\docker.exe" logout'
+                    bat '''
+                        "%DOCKER_EXE%" logout
+                    '''
                 }
             }
         }
 
         stage('Kubernetes Deploy') {
             when {
-                expression { params.DEPLOY_TO_KUBERNETES }
+                expression {
+                    params.DEPLOY_TO_KUBERNETES
+                }
             }
             steps {
                 bat 'kubectl apply -f Kubernetes/deployment.yaml'
@@ -136,7 +151,9 @@ pipeline {
 
         stage('Selenium Test') {
             when {
-                expression { params.RUN_SELENIUM }
+                expression {
+                    params.RUN_SELENIUM
+                }
             }
             steps {
                 bat 'mvn -B test -Dgroups=selenium -Dselenium.excludedGroups=disabled'
