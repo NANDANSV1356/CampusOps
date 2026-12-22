@@ -49,6 +49,8 @@ pipeline {
     environment {
         IMAGE_TAG = "campusops:${env.BUILD_NUMBER}"
         DOCKER_EXE = 'D:\\Docker\\App\\resources\\bin\\docker.exe'
+        KUBECTL_EXE = 'D:\\Docker\\App\\resources\\bin\\kubectl.exe'
+        KUBECONFIG = 'C:\\Users\\mahal\\.kube\\config'
     }
 
     stages {
@@ -143,9 +145,10 @@ pipeline {
                 }
             }
             steps {
-                bat 'kubectl apply -f Kubernetes/deployment.yaml'
-                bat 'kubectl apply -f Kubernetes/service.yaml'
-                bat 'kubectl rollout status deployment/campusops --timeout=120s'
+                bat '"%KUBECTL_EXE%" --context docker-desktop apply -f Kubernetes/deployment.yaml'
+                bat '"%KUBECTL_EXE%" --context docker-desktop apply -f Kubernetes/service.yaml'
+                bat '"%KUBECTL_EXE%" --context docker-desktop rollout status deployment/campusops --timeout=120s'
+                bat '"%KUBECTL_EXE%" --context docker-desktop get pods'
             }
         }
 
@@ -156,7 +159,15 @@ pipeline {
                 }
             }
             steps {
-                bat 'mvn -B test -Dgroups=selenium -Dselenium.excludedGroups=disabled'
+                bat '"%DOCKER_EXE%" rm -f campusops-selenium || exit /b 0'
+                bat '"%DOCKER_EXE%" run -d --name campusops-selenium -p 8081:8080 campusops:latest'
+                bat 'ping -n 11 127.0.0.1 > nul'
+                bat 'mvn -B test -Dgroups=selenium -Dselenium.excludedGroups=disabled -Dcampusops.baseUrl=http://localhost:8081'
+            }
+            post {
+                always {
+                    bat '"%DOCKER_EXE%" rm -f campusops-selenium'
+                }
             }
         }
     }
